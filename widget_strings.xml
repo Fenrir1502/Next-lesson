@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_next_name">Следующий урок</string>
+    <string name="widget_next_desc">Текущий или следующий урок с обратным отсчётом</string>
+    <string name="widget_day_name">Расписание на день</string>
+    <string name="widget_day_desc">Все уроки дня списком</string>
+</resources>

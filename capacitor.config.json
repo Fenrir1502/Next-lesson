@@ -1,0 +1,8 @@
+{
+  "appId": "com.nextlesson.app",
+  "appName": "Следующий урок",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#0f1318"
+  }
+}
