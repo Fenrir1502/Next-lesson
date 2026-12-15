@@ -1,0 +1,61 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Arrange files into folders
+        run: |
+          mkdir -p www native/java native/res/drawable native/res/layout native/res/xml native/res/values
+          mv -f index.html www/
+          mv -f DayWidget.java MainActivity.java NextLessonWidget.java WidgetBridgePlugin.java WidgetUtil.java native/java/
+          mv -f apply.sh receivers.xml native/
+          mv -f widget_bg.xml native/res/drawable/
+          mv -f widget_day.xml widget_next.xml native/res/layout/
+          mv -f widget_day_info.xml widget_next_info.xml native/res/xml/
+          mv -f widget_strings.xml native/res/values/
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Add Android platform
+        run: npx cap add android
+
+      - name: Add widgets (native code)
+        run: bash native/apply.sh
+
+      - name: Add notification permissions
+        run: |
+          M=android/app/src/main/AndroidManifest.xml
+          for p in POST_NOTIFICATIONS USE_EXACT_ALARM SCHEDULE_EXACT_ALARM RECEIVE_BOOT_COMPLETED VIBRATE; do
+            grep -q "android.permission.$p" $M || sed -i "s#</manifest>#    <uses-permission android:name=\"android.permission.$p\" />\n</manifest>#" $M
+          done
+
+      - name: Sync web files
+        run: npx cap sync android
+
+      - name: Build debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: next-lesson-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
